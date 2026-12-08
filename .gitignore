@@ -1,6 +1,8 @@
 # ===== Rust =====
 /scanner/target/
 /scanner/target-build/
+/dashboard/src-tauri/target/
+/dashboard/src-tauri/gen/schemas/
 **/*.rs.bk
 
 # ===== Python =====

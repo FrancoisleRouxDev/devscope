@@ -9,8 +9,13 @@ description = "Fast recursive file and line counter for devscope"
 name = "devscope_scanner"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["python"]
+python = ["dep:pyo3"]
+
 [dependencies]
-pyo3 = "0.22"   # Python bindings
+pyo3 = { version = "0.22", optional = true } # Python bindings
 ignore = "0.4"  # gitignore-aware directory walking
 rayon = "1"     # parallel line counting
+serde = { version = "1", features = ["derive"] }
 walkdir = "2"   # size/mtime walk inside discovered projects

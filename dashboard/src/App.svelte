@@ -2,20 +2,27 @@
      folder picker, tabs, and either the folder overview or the projects view. -->
 <script>
   import { onMount } from 'svelte';
+  import { isTauri } from '@tauri-apps/api/core';
   import { connect, pickFolder, getKnownFolders, folder, duplicates, workspace, scan, secrets } from './lib/api.js';
   import {
     apiOnline, known, root, report, dupes, dupesBusy, tab,
     projects, selected, result, findings, loading, error,
   } from './lib/stores.js';
   import ProjectPicker from './components/ProjectPicker.svelte';
+  import TauriFolderPrototype from './components/TauriFolderPrototype.svelte';
   import Tabs from './components/Tabs.svelte';
   import FolderView from './components/FolderView.svelte';
   import ProjectsView from './components/ProjectsView.svelte';
 
   // Runs once when the window opens: find out whether the API is up, and which OS folders exist.
   let starting = $state(true); // still waiting for the engine to come up
+  let tauriPrototype = $state(isTauri());
 
   onMount(async () => {
+    if (tauriPrototype) {
+      starting = false;
+      return;
+    }
     $known = await getKnownFolders();
     // The window opens before the engine is ready, and a first launch can be slow (antivirus
     // scans new files), so keep asking for up to a minute before declaring it offline.
@@ -122,11 +129,18 @@
       </div>
     </div>
     <div class="right">
-      <span class="status" class:online={$apiOnline}><i></i>{$apiOnline ? 'Engine ready' : starting ? 'Starting engine…' : 'Engine offline'}</span>
-      <ProjectPicker onpick={choose} disabled={$loading || !$apiOnline} label="Choose folder…" />
+      {#if tauriPrototype}
+        <span class="status online"><i></i>Tauri preview</span>
+      {:else}
+        <span class="status" class:online={$apiOnline}><i></i>{$apiOnline ? 'Engine ready' : starting ? 'Starting engine…' : 'Engine offline'}</span>
+        <ProjectPicker onpick={choose} disabled={$loading || !$apiOnline} label="Choose folder…" />
+      {/if}
     </div>
   </header>
 
+  {#if tauriPrototype}
+    <TauriFolderPrototype />
+  {:else}
   {#if $error}
     <div class="error" role="alert">{$error}</div>
   {/if}
@@ -171,6 +185,7 @@
         {/if}
       {/if}
     </div>
+  {/if}
   {/if}
 </main>
 

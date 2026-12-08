@@ -3,11 +3,13 @@
 // PyO3 conversions so they cross the Rust -> Python boundary cleanly.
 // (Example logic: field set mirrors the planned data contract in the README.)
 
+#[cfg(feature = "python")]
 use pyo3::prelude::*;
 
 /// Options passed in from Python. Every field has a default.
-#[pyclass(get_all, set_all)]
-#[derive(Clone, Debug)]
+#[cfg(feature = "python")]
+#[cfg_attr(feature = "python", pyclass(get_all, set_all))]
+#[derive(Clone, Debug, serde::Serialize)]
 pub struct ScanOptions {
     /// Extra directory/file names to skip, on top of .gitignore.
     pub extra_ignores: Vec<String>,
@@ -15,6 +17,7 @@ pub struct ScanOptions {
     pub max_file_size: u64,
 }
 
+#[cfg(feature = "python")]
 #[pymethods]
 impl ScanOptions {
     #[new]
@@ -25,8 +28,9 @@ impl ScanOptions {
 }
 
 /// Line counts for a single file.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg(feature = "python")]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct FileStats {
     pub path: String,
     pub language: String,
@@ -35,6 +39,7 @@ pub struct FileStats {
     pub blanks: u64,
 }
 
+#[cfg(feature = "python")]
 impl FileStats {
     pub fn total_lines(&self) -> u64 {
         self.code + self.comments + self.blanks
@@ -42,8 +47,9 @@ impl FileStats {
 }
 
 /// Aggregated counts for one language.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg(feature = "python")]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct LanguageStats {
     pub name: String,
     pub files: u64,
@@ -53,8 +59,9 @@ pub struct LanguageStats {
 }
 
 /// A project folder found under a workspace root.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg(feature = "python")]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct ProjectInfo {
     pub path: String,
     pub name: String,
@@ -69,8 +76,9 @@ pub struct ProjectInfo {
 }
 
 /// One possible leaked secret. The value itself is never returned.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg(feature = "python")]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct SecretFinding {
     pub path: String,
     /// 1-based line number; 0 for whole-file findings (e.g. a private key file).
@@ -79,8 +87,8 @@ pub struct SecretFinding {
 }
 
 /// Files and bytes for one category (Images, Video, Archives, ...).
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct CategoryStats {
     pub name: String,
     pub files: u64,
@@ -88,8 +96,8 @@ pub struct CategoryStats {
 }
 
 /// One file in a folder report.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct FolderFile {
     pub path: String,
     pub size: u64,
@@ -101,8 +109,8 @@ pub struct FolderFile {
 }
 
 /// A top-level subfolder and how much it holds.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct DirStat {
     pub path: String,
     pub name: String,
@@ -111,8 +119,8 @@ pub struct DirStat {
 }
 
 /// Files whose last change falls in an age range.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct AgeBucket {
     pub label: String,
     pub files: u64,
@@ -120,8 +128,8 @@ pub struct AgeBucket {
 }
 
 /// General analysis of any folder (Downloads, Documents, a drive, ...).
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct FolderReport {
     pub root: String,
     pub total_files: u64,
@@ -137,8 +145,9 @@ pub struct FolderReport {
 }
 
 /// Files with identical content.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg(feature = "python")]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct DuplicateGroup {
     pub size: u64,
     pub paths: Vec<String>,
@@ -147,8 +156,9 @@ pub struct DuplicateGroup {
 }
 
 /// Everything the API needs to answer one scan request.
-#[pyclass(get_all)]
-#[derive(Clone, Debug, Default)]
+#[cfg(feature = "python")]
+#[cfg_attr(feature = "python", pyclass(get_all))]
+#[derive(Clone, Debug, Default, serde::Serialize)]
 pub struct ScanResult {
     pub root: String,
     pub total_files: u64,

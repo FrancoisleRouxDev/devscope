@@ -79,6 +79,7 @@ Everything is computed locally by a fast Rust core. Nothing leaves your machine.
 | Rust scanner: folder analysis, duplicates, language/line stats, project discovery, junk sizing, secrets check | Working; unit-tested |
 | FastAPI service: `/health`, `/folder`, `/duplicates`, `/workspace`, `/scan`, `/secrets`, git status | Working; tested (pytest) and run against real folders |
 | Electron shell: window, folder dialog, quick-access folders, show-in-file-manager, API process management, parent-exit watchdog | Working |
+| Tauri v2 shell | Phase 1 prototype: Vite/Svelte window and one direct Rust folder-analysis command; not a replacement release yet |
 | Svelte dashboard: folder overview, duplicates, code projects view, details, secrets panel | Working; checked by running the real app against real folders and screenshotting each view. The native folder dialog itself has not been clicked through by hand |
 | Dependency vulnerability check | Not started |
 | One-click cleanup of junk folders (with dry run) | Not started |
@@ -307,6 +308,9 @@ the app, and macOS may refuse to open it. To sign:
   indexer is briefly locking it. Re-run the build; the copy step already retries.
 
 ## Roadmap
+
+See [TAURI_MIGRATION_ROADMAP.md](TAURI_MIGRATION_ROADMAP.md) for the phased
+Electron-to-Tauri migration plan and its acceptance criteria.
 
 1. Dependency vulnerability check across all projects (reads `package.json`, `Cargo.lock`, `requirements.txt`).
 2. Safe cleanup: move clutter, duplicates and junk folders to the recycle bin, with a preview and confirmation.

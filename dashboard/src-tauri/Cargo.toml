@@ -1,0 +1,18 @@
+[package]
+name = "devscope-tauri"
+version = "0.1.0"
+description = "Tauri proof of concept for devscope"
+authors = ["Francois le Roux"]
+edition = "2021"
+
+[lib]
+name = "devscope_tauri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+devscope_scanner = { path = "../../scanner", default-features = false }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"

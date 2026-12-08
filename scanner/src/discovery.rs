@@ -6,11 +6,15 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+#[cfg(feature = "python")]
 use std::time::UNIX_EPOCH;
 
+#[cfg(feature = "python")]
 use rayon::prelude::*;
+#[cfg(feature = "python")]
 use walkdir::WalkDir;
 
+#[cfg(feature = "python")]
 use crate::types::ProjectInfo;
 
 const MARKERS: &[(&str, &str)] = &[
@@ -38,6 +42,7 @@ pub const ANYWHERE: &[&str] = &[
 
 /// If this file (path parts relative to the project) sits inside a junk folder,
 /// return that folder's relative path, e.g. "dashboard/node_modules".
+#[cfg(feature = "python")]
 fn junk_root(parts: &[&str]) -> Option<String> {
     let dirs = &parts[..parts.len().saturating_sub(1)]; // drop the file name
     (0..dirs.len())
@@ -53,6 +58,7 @@ pub fn count(root: &Path, max_depth: usize) -> u64 {
 }
 
 /// Find projects under `root`, descending at most `max_depth` levels.
+#[cfg(feature = "python")]
 pub fn discover(root: &Path, max_depth: usize) -> Vec<ProjectInfo> {
     let mut found = Vec::new();
     find(root, 0, max_depth, &mut found);
@@ -92,6 +98,7 @@ fn find(dir: &Path, depth: usize, max_depth: usize, out: &mut Vec<(PathBuf, Vec<
     }
 }
 
+#[cfg(feature = "python")]
 fn measure(path: &Path, kinds: &[String]) -> ProjectInfo {
     let mut info = ProjectInfo {
         path: path.to_string_lossy().into_owned(),
